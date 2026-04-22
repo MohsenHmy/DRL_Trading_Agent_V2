@@ -119,21 +119,26 @@ class MT5Feed:
 
     @require_mt5
     def get_training_data(self, instrument: str, n_bars: int = 50_000) -> dict:
-        """
-        Download 1m + 5m bars for training.
-        Returns {"M1": df_1m, "M5": df_5m}
-        """
-        # MT5 symbol names usually have no underscore: EURUSD not EUR_USD
+        """Download 1m + 5m bars. Returns {"M1": df_1m, "M5": df_5m}"""
         sym = instrument.replace("_", "")
         logger.info(f"Downloading {n_bars} M1 bars for {sym}...")
 
-        # MT5 can fetch up to ~100k bars at once
-        df_1m = self.get_candles(sym, "M1", count=n_bars)
-        df_5m = self.get_candles(sym, "M5", count=n_bars // 5)
+        # Fetch M1 directly with count
+        rates_1m = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M1, 0, n_bars)
+        rates_5m = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_M5, 0, n_bars // 5)
+
+        if rates_1m is None or len(rates_1m) == 0:
+            raise ValueError(
+                f"No M1 data returned for {sym}. "
+                "Make sure the EURUSD chart is open in MT5 and has history loaded. "
+                "Open a 1-minute EURUSD chart in MT5 and scroll back as far as possible, then retry."
+            )
+
+        df_1m = self._rates_to_df(rates_1m)
+        df_5m = self._rates_to_df(rates_5m)
 
         logger.info(f"  1m bars: {len(df_1m)}  |  5m bars: {len(df_5m)}")
         return {"M1": df_1m, "M5": df_5m}
-
     # ─────────────────────────────────────────
     # Account Info
     # ─────────────────────────────────────────
@@ -326,3 +331,19 @@ class MT5Feed:
         sym  = instrument.replace("_", "")
         tick = mt5.symbol_info_tick(sym)
         return {"bid": tick.bid, "ask": tick.ask, "mid": (tick.bid + tick.ask) / 2}
+
+    def _rates_to_df(self, rates) -> pd.DataFrame:
+        """Convert MT5 rates array to properly named DataFrame."""
+        df = pd.DataFrame(rates)
+        # MT5 returns columns: time, open, high, low, close, tick_volume, spread, real_volume
+        df = df.rename(columns={
+            "time":        "time",
+            "open":        "open",
+            "high":        "high",
+            "low":         "low",
+            "close":       "close",
+            "tick_volume": "volume",
+        })
+        df["time"] = pd.to_datetime(df["time"], unit="s", utc=True)
+        df = df.set_index("time")
+        return df[["open", "high", "low", "close", "volume"]]

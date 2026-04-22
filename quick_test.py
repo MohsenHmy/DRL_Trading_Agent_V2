@@ -7,6 +7,16 @@ import sys
 import numpy as np
 import pandas as pd
 import os
+import MetaTrader5 as mt5
+mt5.initialize()
+symbols = mt5.symbols_get()
+forex = [s.name for s in symbols if "EUR" in s.name and "USD" in s.name]
+print("EUR/USD symbols available:", forex)
+
+# Also check what data we can actually get
+rates = mt5.copy_rates_from_pos("EURUSD", mt5.TIMEFRAME_M1, 0, 10)
+print("EURUSD M1 test:", rates)
+mt5.shutdown()
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 

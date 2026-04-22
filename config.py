@@ -87,13 +87,13 @@ RISK_CONFIG = RiskConfig()
 # ─────────────────────────────────────────────
 @dataclass
 class PPOConfig:
-    learning_rate:   float     = 3e-4      # back to default — works well
+    learning_rate:   float     = 5e-5      # back to default — works well
     n_steps:         int       = 2_048     # standard — updates every 2048 steps
     batch_size:      int       = 64        # smaller = more gradient updates per rollout
     n_epochs:        int       = 10        # standard
     gamma:           float     = 0.95      # FIXED: was 0.99, wrong for scalping
     gae_lambda:      float     = 0.95
-    clip_range:      float     = 0.2       # back to default
+    clip_range:      float     = 0.1       # back to default
     ent_coef:        float     = 0.01      # standard exploration
     vf_coef:         float     = 0.5
     max_grad_norm:   float     = 0.5       # standard

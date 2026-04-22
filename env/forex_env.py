@@ -191,17 +191,11 @@ class ForexTradingEnv(gym.Env):
     # ─────────────────────────────────────────
 
     def _compute_reward(self, net_pips: float, position_changed: bool) -> float:
-        # Core reward: pips gained/lost (already includes spread cost)
         reward = net_pips
-
-        # Small penalty for changing position (discourages churning)
         if position_changed:
-            reward -= 0.5  # half a pip penalty per trade
-
-        # Small penalty for being flat (discourages doing nothing)
+            reward -= 0.3      # was 0.5 — slightly less penalty for changing
         if self.position == 0:
-            reward -= 0.1
-
+            reward -= 0.0      # was -0.1 — REMOVE flat penalty entirely
         return float(reward)
 
     # ─────────────────────────────────────────

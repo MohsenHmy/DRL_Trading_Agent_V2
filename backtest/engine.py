@@ -16,7 +16,7 @@ import os
 from config import ENV_CONFIG, PPO_CONFIG, MODEL_DIR
 from data.preprocessor import add_features
 from env.forex_env import ForexTradingEnv
-from agents.ppo_agent import build_ppo_agent, train_ppo, evaluate_sharpe
+from agents.ppo_agent import build_ppo_agent, train_ppo, evaluate_agent
 
 logger = logging.getLogger(__name__)
 
@@ -232,3 +232,24 @@ class WalkForwardEngine:
         plt.savefig(save_path, dpi=150)
         logger.info(f"Equity chart saved → {save_path}")
         plt.close()
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+    print("Loading cached data...")
+    df_1m = pd.read_parquet("data/cache/EURUSD_1m.parquet")
+    df_5m = pd.read_parquet("data/cache/EURUSD_5m.parquet")
+
+    print("Computing features...")
+    df_1m = add_features(df_1m)
+    df_5m = add_features(df_5m, prefix="m5")
+
+    print(f"Total bars: {len(df_1m):,} (1m) | {len(df_5m):,} (5m)")
+
+    engine = WalkForwardEngine(n_folds=5, min_train_bars=5000)
+    report = engine.run(
+        df_1m=df_1m,
+        df_5m=df_5m,
+        instrument="EURUSD",
+        total_timesteps_per_fold=150_000,
+    )
