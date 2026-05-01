@@ -1,0 +1,21 @@
+# Core DRL
+stable-baselines3[extra]>=2.3.0
+gymnasium>=0.29.0
+torch>=2.2.0
+
+# Data (broker-independent)
+requests>=2.31.0          # Dukascopy download
+yfinance>=0.2.40          # Yahoo Finance fallback
+pandas>=2.2.0
+numpy==1.26.4             # pinned for SB3 compatibility
+pyarrow>=15.0.0           # parquet support
+
+# Feature engineering
+ta>=0.11.0
+
+# Utilities
+matplotlib>=3.8.0
+tensorboard>=2.16.0
+
+# Optional: MT5 live trading (Windows only)
+# MetaTrader5>=5.0.45
